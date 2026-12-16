@@ -17,6 +17,10 @@ $$
 
 Take a maximum independent subset of $F_t(N)$ together with all the odds. Three carefully chosen even numbers have just two odd neighbours between them, have no neighbours in $F_t(N)$ and are mutually independent. Removing the two odds and inserting the three evens gains one vertex. The proof never needs the numerical value of either maximum.
 
+## AI use
+
+OpenAI Codex developed the counterexample, wrote the Python search and Lean proofs, and prepared the documentation. The available work records show no separate use of **Astra 6.3**. Lean can verify the proofs without any AI service.
+
 ## Verify with Lean alone
 
 With Lean 4.34.1 or 4.37.0 installed, run
