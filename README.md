@@ -9,7 +9,7 @@ t = 10^32
 N = 523091811282223396869343721638232937860429880070403784704
 ```
 
-For positive integers t, N, join a < b in {1,  …,  N} when b − a ≥ t and b − a divides *b*. Write M(t, N) for the largest independent set size and Fₜ(N) for the even vertices whose odd part is less than *t*. The verified inequality is
+For positive integers t, N, join a < b in {1, …, N} when b − a ≥ t and b − a divides *b*. Write M(t, N) for the largest independent set size and Fₜ(N) for the even vertices whose odd part is less than *t*. The verified inequality is
 
 > **M(t, N) > ⌈N/2⌉ + α(G[Fₜ(N)])**
 
