@@ -222,3 +222,38 @@ replaying Lopez
 $ lake env leanchecker --fresh --verbose Lopez
 replaying Lopez with --fresh
 [exit 0]
+
+4. Exact threshold range | bash search/check-range.sh
+
+Source commit: 4b2af2f7fdff6e3a1b25417673889884b0de2cc1
+The Lean 4.34.1 replay below matches the first run in search/lean-checks.txt.
+That file also records the Lean 4.37.0 run.
+
+$ bash search/check-range.sh
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Lopez61.counterexample :
+  have t := 10 ^ 32;
+  have n := 523091811282223396869343721638232937860429880070403784704;
+  ∀ (J : List Nat), Lopez61.Extra t n J → ∃ S, Lopez61.Admissible t n S ∧ (n + 1) / 2 + J.length < S.length
+Lopez61.direct_counterexample :
+  have t := 10 ^ 32;
+  have n := 523091811282223396869343721638232937860429880070403784704;
+  ∃ S,
+    S.Nodup ∧
+      (∀ (x : Nat), x ∈ S → 1 ≤ x ∧ x ≤ n) ∧
+        (∀ (a : Nat), a ∈ S → ∀ (b : Nat), b ∈ S → a < b → t ≤ b - a → ¬b - a ∣ b) ∧
+          ∀ (J : List Nat),
+            J.Nodup →
+              (∀ (x : Nat), x ∈ J → 1 ≤ x ∧ x ≤ n) →
+                (∀ (a : Nat), a ∈ J → ∀ (b : Nat), b ∈ J → a < b → t ≤ b - a → ¬b - a ∣ b) →
+                  (∀ (x : Nat), x ∈ J → x % 2 = 0 ∧ ∃ k m, x = 2 ^ k * m ∧ m % 2 = 1 ∧ m < t) →
+                    (n + 1) / 2 + J.length < S.length
+Lopez61.not_conjecture61 : ¬Lopez61.Conjecture61
+'Lopez61.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.direct_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.not_conjecture61' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.Range.range_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.Range.exact_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Thresholds
+Thresholds checked successfully.
+[exit 0]
