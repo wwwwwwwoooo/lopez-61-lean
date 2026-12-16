@@ -19,7 +19,7 @@ Take a maximum independent subset of $F_t(N)$ together with all the odds. Three 
 
 ## AI use
 
-OpenAI Codex developed the counterexample, wrote the Python search and Lean proofs, and prepared the documentation. The available work records show no separate use of **Astra 6.3**. Lean can verify the proofs without any AI service.
+OpenAI Codex developed the counterexample, wrote the Python search and Lean proofs, and prepared the documentation. The repository owner identifies the model used in this Codex session as **Astra 6.3**. Lean can verify the proofs without any AI service.
 
 ## Verify with Lean alone
 
