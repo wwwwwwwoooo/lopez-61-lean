@@ -1,0 +1,224 @@
+1. Standalone proof | bash verify.sh --fresh
+
+$ lean --version
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+[exit 0]
+
+$ lean -DwarningAsError=true -o .checks/4.34.1/Lopez61.olean Lopez61.lean
+Lopez61.counterexample :
+  have t := 10 ^ 32;
+  have n := 523091811282223396869343721638232937860429880070403784704;
+  ∀ (J : List Nat), Lopez61.Extra t n J → ∃ S, Lopez61.Admissible t n S ∧ (n + 1) / 2 + J.length < S.length
+Lopez61.direct_counterexample :
+  have t := 10 ^ 32;
+  have n := 523091811282223396869343721638232937860429880070403784704;
+  ∃ S,
+    S.Nodup ∧
+      (∀ (x : Nat), x ∈ S → 1 ≤ x ∧ x ≤ n) ∧
+        (∀ (a : Nat), a ∈ S → ∀ (b : Nat), b ∈ S → a < b → t ≤ b - a → ¬b - a ∣ b) ∧
+          ∀ (J : List Nat),
+            J.Nodup →
+              (∀ (x : Nat), x ∈ J → 1 ≤ x ∧ x ≤ n) →
+                (∀ (a : Nat), a ∈ J → ∀ (b : Nat), b ∈ J → a < b → t ≤ b - a → ¬b - a ∣ b) →
+                  (∀ (x : Nat), x ∈ J → x % 2 = 0 ∧ ∃ k m, x = 2 ^ k * m ∧ m % 2 = 1 ∧ m < t) →
+                    (n + 1) / 2 + J.length < S.length
+Lopez61.not_conjecture61 : ¬Lopez61.Conjecture61
+'Lopez61.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.direct_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.not_conjecture61' depends on axioms: [propext, Classical.choice, Quot.sound]
+[exit 0]
+
+$ leanchecker --fresh --verbose Lopez61
+replaying Lopez61 with --fresh
+[exit 0]
+
+2. Standalone proof | bash verify.sh --cross
+
+$ lean --version
+Lean (version 4.37.0, x86_64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+[exit 0]
+
+$ lean -DwarningAsError=true -o .checks/4.37.0/Lopez61.olean Lopez61.lean
+Lopez61.counterexample :
+  have t := 10 ^ 32;
+  have n := 523091811282223396869343721638232937860429880070403784704;
+  ∀ (J : List Nat), Lopez61.Extra t n J → ∃ S, Lopez61.Admissible t n S ∧ (n + 1) / 2 + J.length < S.length
+Lopez61.direct_counterexample :
+  have t := 10 ^ 32;
+  have n := 523091811282223396869343721638232937860429880070403784704;
+  ∃ S,
+    S.Nodup ∧
+      (∀ (x : Nat), x ∈ S → 1 ≤ x ∧ x ≤ n) ∧
+        (∀ (a : Nat), a ∈ S → ∀ (b : Nat), b ∈ S → a < b → t ≤ b - a → ¬b - a ∣ b) ∧
+          ∀ (J : List Nat),
+            J.Nodup →
+              (∀ (x : Nat), x ∈ J → 1 ≤ x ∧ x ≤ n) →
+                (∀ (a : Nat), a ∈ J → ∀ (b : Nat), b ∈ J → a < b → t ≤ b - a → ¬b - a ∣ b) →
+                  (∀ (x : Nat), x ∈ J → x % 2 = 0 ∧ ∃ k m, x = 2 ^ k * m ∧ m % 2 = 1 ∧ m < t) →
+                    (n + 1) / 2 + J.length < S.length
+Lopez61.not_conjecture61 : ¬Lopez61.Conjecture61
+'Lopez61.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.direct_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez61.not_conjecture61' depends on axioms: [propext, Classical.choice, Quot.sound]
+[exit 0]
+
+$ leanexport Lopez61 -- Lopez61.not_conjecture61 Lopez61.direct_counterexample > Lopez61.ndjson
+[exit 0]
+
+$ leanchecker --from-export Lopez61.ndjson
+Lean default kernel accepts the solution
+[exit 0]
+
+$ leanchecker-paranoid --from-export Lopez61.ndjson
+Lean default kernel accepts the solution
+[exit 0]
+
+$ lean4lean --import Lopez61.ndjson
+checked 2293 declarations
+[exit 0]
+
+$ con-leche Lopez61.ndjson
+con-leche: stats: phases: parse 0.0s (index 0.0s), check 0.5s
+con-leche: stats: check pool: 0.573s wall, 5 workers, 2297 records, busy 2.561s (89.4%); tail 0.098s after the last start, 5 busy then, 0.200s worker-time in it (40.9%)
+con-leche: stats: peak RSS 0.09 GiB
+con-leche: accepted 2296 declarations (--verified)
+[exit 0]
+
+$ con-ron Lopez61.ndjson
+con-ron: accepted 2296 declarations (--verified)
+[exit 0]
+
+$ nanoda_bin nanoda.json
+theorem Lopez61.not_conjecture61 : Not Lopez61.Conjecture61 := _
+
+theorem Lopez61.direct_counterexample :
+  let t : Nat := HPow.hPow (OfNat.ofNat 10) (OfNat.ofNat 32);
+  let n : Nat := OfNat.ofNat 523091811282223396869343721638232937860429880070403784704;
+  Exists
+    (fun (S : List Nat) =>
+    And (List.Nodup S)
+      (And (forall (x : Nat), Membership.mem S x → And (LE.le (OfNat.ofNat 1) x) (LE.le x n))
+        (And
+          (forall (a : Nat),
+          Membership.mem S a → (forall (b : Nat),
+          Membership.mem S b → LT.lt a b → LE.le t (HSub.hSub b a) → Not
+            (Dvd.dvd (HSub.hSub b a) b)))
+          (forall (J : List Nat),
+          List.Nodup J → (forall (x : Nat),
+            Membership.mem J x → And (LE.le (OfNat.ofNat 1) x) (LE.le x n)) →
+          (forall (a : Nat),
+            Membership.mem J a → (forall (b : Nat),
+            Membership.mem J b → LT.lt a b → LE.le t (HSub.hSub b a) → Not
+              (Dvd.dvd (HSub.hSub b a) b))) →
+          (forall (x : Nat),
+            Membership.mem J x → And (Eq (HMod.hMod x (OfNat.ofNat 2)) (OfNat.ofNat 0))
+              (Exists
+                (fun (k : Nat) =>
+                Exists
+                  (fun (m : Nat) =>
+                  And (Eq x (HMul.hMul (HPow.hPow (OfNat.ofNat 2) k) m))
+                    (And (Eq (HMod.hMod m (OfNat.ofNat 2)) (OfNat.ofNat 1)) (LT.lt m t)))))) →
+          LT.lt
+            (HAdd.hAdd (HDiv.hDiv (HAdd.hAdd n (OfNat.ofNat 1)) (OfNat.ofNat 2)) (List.length J))
+            (List.length S))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 2511 declarations with no errors
+[exit 0]
+
+3. Mathlib project | cd Lopez && bash verify.sh --fresh
+
+$ lean --version
+Lean (version 4.34.1, x86_64-unknown-linux-gnu, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+[exit 0]
+
+$ lake --wfail build
+✔ [1592/1600] Built Lopez.Basic (2.6s)
+✔ [1593/1600] Built Lopez.Primes (3.6s)
+✔ [1594/1600] Built Lopez.Divisors (2.3s)
+✔ [1595/1600] Built Lopez.Scaling (2.4s)
+✔ [1596/1600] Built Lopez.Uniform (2.0s)
+✔ [1597/1600] Built Lopez.Counterexample (3.0s)
+✔ [1598/1600] Built Lopez.Direct (2.3s)
+✔ [1599/1600] Built Lopez (2.0s)
+Build completed successfully (1600 jobs).
+[exit 0]
+
+$ lake env lean -DwarningAsError=true -DautoImplicit=false -DrelaxedAutoImplicit=false Audit.lean
+def Lopez.Admissible : ℕ → Finset ℕ → Prop :=
+fun t S => ∀ a ∈ S, ∀ b ∈ S, a < b → t ≤ b - a → ¬b - a ∣ b
+def Lopez.independence : ℕ → Finset ℕ → ℕ :=
+fun t V => (Finset.filter (Lopez.Admissible t) V.powerset).sup Finset.card
+def Lopez.M : ℕ → ℕ → ℕ :=
+fun t N => Lopez.independence t (Finset.Icc 1 N)
+def Lopez.oddPart : ℕ → ℕ :=
+fun x => x / 2 ^ x.factorization 2
+def Lopez.F : ℕ → ℕ → Finset ℕ :=
+fun t N => {e ∈ Finset.Icc 1 N | Even e ∧ Lopez.oddPart e < t}
+def Lopez.Conjecture61 : Prop :=
+∀ (t N : ℕ), 1 ≤ t → 1 ≤ N → Lopez.M t N = (N + 1) / 2 + Lopez.independence t (Lopez.F t N)
+Lopez.not_conjecture61 : ¬Lopez.Conjecture61
+Lopez.counterexample :
+  (Lopez.Witness.N + 1) / 2 + Lopez.independence Lopez.Witness.T (Lopez.F Lopez.Witness.T Lopez.Witness.N) <
+    Lopez.M Lopez.Witness.T Lopez.Witness.N
+Lopez.direct_counterexample :
+  have t := 10 ^ 32;
+  have N := 523091811282223396869343721638232937860429880070403784704;
+  ∃ S ⊆ Finset.Icc 1 N,
+    (∀ a ∈ S, ∀ b ∈ S, t ≤ b - a → ¬b - a ∣ b) ∧
+      ∀ J ⊆ Finset.Icc 1 N,
+        (∀ e ∈ J, Even e ∧ ∃ k m, e = 2 ^ k * m ∧ Odd m ∧ m < t) →
+          (∀ a ∈ J, ∀ b ∈ J, t ≤ b - a → ¬b - a ∣ b) → (N + 1) / 2 + J.card < S.card
+Lopez.linear_gap :
+  ∃ a b,
+    1 ≤ a ∧
+      a ≤ b ∧
+        ∀ (k : ℕ),
+          1 ≤ k → (k * b + 1) / 2 + Lopez.independence (k * a) (Lopez.F (k * a) (k * b)) + k ≤ Lopez.M (k * a) (k * b)
+Lopez.interval_gap :
+  ∃ a b d,
+    1 ≤ a ∧
+      a < b ∧
+        b < d ∧
+          ∀ (N : ℕ),
+            d * d ≤ N →
+              ∀ (t : ℕ),
+                a * N ≤ d * t → d * t ≤ b * N → (N + 1) / 2 + Lopez.independence t (Lopez.F t N) + N / d ≤ Lopez.M t N
+Lopez.all_large_thresholds :
+  ∃ a t₀,
+    1 ≤ a ∧
+      a ≤ t₀ ∧ ∀ (t : ℕ), t₀ ≤ t → ∃ N, t ≤ N ∧ (N + 1) / 2 + Lopez.independence t (Lopez.F t N) + t / a ≤ Lopez.M t N
+Lopez.all_large_lengths :
+  ∃ d,
+    1 ≤ d ∧
+      ∀ (N : ℕ), d * d ≤ N → ∃ t, 1 ≤ t ∧ t ≤ N ∧ (N + 1) / 2 + Lopez.independence t (Lopez.F t N) + N / d ≤ Lopez.M t N
+'Lopez.not_conjecture61' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez.direct_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez.linear_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez.interval_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez.all_large_thresholds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lopez.all_large_lengths' depends on axioms: [propext, Classical.choice, Quot.sound]
+[exit 0]
+
+$ lake env leanchecker --verbose Lopez
+replaying Lopez.Direct
+replaying Lopez.Primes
+replaying Lopez.Divisors
+replaying Lopez.Uniform
+replaying Lopez.Counterexample
+replaying Lopez.Scaling
+replaying Lopez.Basic
+replaying Lopez
+[exit 0]
+
+$ lake env leanchecker --fresh --verbose Lopez
+replaying Lopez with --fresh
+[exit 0]
